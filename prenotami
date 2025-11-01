@@ -1,0 +1,35 @@
+import requests
+import time
+
+TOKEN = "8357503450:AAHYm4sEBKtXzG3N3WM3j2zvb0GFeA6ZjiA"
+URL_BASE = f"https://api.telegram.org/bot{TOKEN}/"
+
+def send_message(chat_id, text):
+    try:
+        requests.post(f"{URL_BASE}sendMessage", data={"chat_id": chat_id, "text": text})
+    except Exception as e:
+        print(f"Erro ao enviar mensagem: {e}")
+
+def main():
+    print("Bot iniciado. Aguardando /start no Telegram...")
+    last_update_id = None
+    while True:
+        try:
+            updates = requests.get(f"{URL_BASE}getUpdates").json()
+            for update in updates.get("result", []):
+                update_id = update["update_id"]
+                if last_update_id is None or update_id > last_update_id:
+                    message = update.get("message")
+                    if message:
+                        chat_id = message["chat"]["id"]
+                        text = message.get("text")
+                        if text == "/start":
+                            send_message(chat_id, "✅ Bot conectado com sucesso! Vou te avisar quando abrir vaga para PASSAPORTE (Curitiba) 🛂")
+                    last_update_id = update_id
+            time.sleep(3)
+        except Exception as e:
+            print(f"Erro no loop principal: {e}")
+            time.sleep(5)
+
+if _name_ == "_main_":
+    main()
